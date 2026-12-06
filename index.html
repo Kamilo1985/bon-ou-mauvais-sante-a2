@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bon ou mauvais pour la santé ? · A2</title><style>body{margin:0;padding:16px;background:#fff}</style></head><body>
+<div id="sante">
+<style>
+#sante{font-family:Arial,Helvetica,sans-serif;max-width:960px;margin:auto;color:#333;font-size:15px;line-height:1.6;padding:4px}
+#sante *{box-sizing:border-box}
+#sante header{background:linear-gradient(135deg,#ff5b63 0%,#ff4a55 100%);color:white;padding:22px 24px;border-radius:18px;margin-bottom:20px}
+#sante h2{font-size:23px;margin:0;color:white}
+#sante h3{color:#ff5257;font-size:18px;margin:0 0 14px}
+#sante .panel{background:#fff;border:1px solid #ddd;border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 3px 12px rgba(0,0,0,.06)}
+#sante p{margin:0 0 12px}
+#sante .pool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#sante .action{font-family:inherit;font-size:14px;color:#333;line-height:1.5;text-align:left;padding:14px;background:#fafafa;border:1px solid #dedede;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:9px;width:100%;min-height:56px}
+#sante .action:hover{background:#fff5f5;border-color:#ff999c}
+#sante .action.selected{background:#fff0f0;border:2px solid #ff5257;padding:13px}
+#sante .handle{color:#aaa;font-size:16px}
+#sante .zones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+#sante .zone{border:1px dashed #c8c8c8;background:#fafafa;border-radius:12px;min-height:150px;padding:12px;cursor:pointer}
+#sante .zone:hover,#sante .zone.dragover{border-color:#ff5257;background:#fff5f5}
+#sante .zone h4{font-size:15px;text-align:center;color:#444;margin:0 0 6px}
+#sante .zone .action{margin-top:8px;background:white}
+#sante .zone .action.selected{background:#fff0f0}
+#sante .zone .action.correct{border-color:#28a745;background:#f3faf4}
+#sante .zone .action.incorrect{border-color:#ff5257;background:#fff2f2}
+#sante .small{font-size:12px;color:#777;text-align:center}
+#sante .progress{background:#eee;height:6px;border-radius:8px;overflow:hidden;margin:8px 0 18px}
+#sante #fill{height:100%;background:#ff5257;width:0;transition:width .2s}
+#sante .controls{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:22px}
+#sante .btn{border:1px solid #ff5257;border-radius:9px;padding:11px 18px;font-size:14px;font-weight:bold;background:#ff5257;color:white;cursor:pointer}
+#sante .btn:disabled{opacity:.45;cursor:default}
+#sante .secondary{border-color:#ddd;background:white;color:#555}
+#sante .tools{background:#fff4f4;border-left:4px solid #ff5257;padding:16px;border-radius:8px}
+#sante .tools p{margin:4px 0}
+#sante .result{margin-top:15px;padding:13px;border-radius:9px}
+@media(max-width:420px){#sante .panel{padding:13px}#sante .action{font-size:13px;padding:10px}#sante .action.selected{padding:9px}#sante .zones{gap:7px}#sante .zone{padding:9px}}
+</style>
+<header><h2>Bon ou mauvais pour la santé ?</h2></header>
+<div class="panel">
+<h3>Consigne</h3>
+<p>En binômes, lisez les 12 actions. Classez-les en deux catégories : <strong>« bon pour la santé »</strong> et <strong>« mauvais pour la santé »</strong>. Comparez vos réponses et justifiez deux choix à l’oral.</p>
+<p style="font-size:13px;color:#777;margin:0">Faites glisser les cartes ou sélectionnez une carte, puis cliquez sur une catégorie.</p>
+</div>
+<div class="panel">
+<h3>Activité 1 – Les habitudes de vie</h3>
+<div style="display:flex;justify-content:space-between;font-size:13px;color:#777"><span>Votre progression</span><span id="count">0 / 12</span></div>
+<div class="progress"><div id="fill"></div></div>
+<div class="pool" id="pool"></div>
+<div class="zones">
+<div class="zone" id="good" tabindex="0"><h4>Bon pour la santé</h4><div class="small" id="goodcount">0 action</div><div id="goodlist"></div></div>
+<div class="zone" id="bad" tabindex="0"><h4>Mauvais pour la santé</h4><div class="small" id="badcount">0 action</div><div id="badlist"></div></div>
+</div>
+<div class="controls"><button id="verify" class="btn" disabled>Vérifier mes réponses</button><button id="reset" class="btn secondary">Recommencer</button></div>
+<div id="feedback" aria-live="polite"></div>
+</div>
+<div class="panel">
+<h3>À vous de parler !</h3>
+<p>Choisissez deux habitudes et expliquez pourquoi elles sont bonnes ou mauvaises pour la santé.</p>
+<div class="tools">
+<h3 style="font-size:16px">Boîte à outils linguistique</h3>
+<p>À mon avis, c’est bon pour la santé.</p>
+<p>Je pense que c’est mauvais pour la santé.</p>
+<p>Il faut… / Il ne faut pas…</p>
+<p>On doit… / On ne doit pas…</p>
+<p>C’est important parce que…</p>
+</div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('sante');
+const $=id=>root.querySelector('#'+id);
+const actions=[
+['Boire de l’eau régulièrement.','good'],
+['Dormir seulement quatre heures par nuit.','bad'],
+['Faire des pauses pendant le travail.','good'],
+['Fumer des cigarettes.','bad'],
+['Manger des fruits et des légumes tous les jours.','good'],
+['Passer toute la nuit devant un écran.','bad'],
+['Marcher chaque jour.','good'],
+['Boire plusieurs boissons énergisantes par jour.','bad'],
+['Se laver les mains avant de manger.','good'],
+['Rester assis toute la journée.','bad'],
+['Dormir suffisamment.','good'],
+['Manger des bonbons à tous les repas.','bad']
+];
+let order=[],assigned={},selected=null,checked=false;
+function move(id,zone){
+if(!Number.isInteger(id)||id<0||id>=actions.length)return;
+assigned[id]=zone;selected=null;checked=false;render();
+}
+function render(){
+['pool','goodlist','badlist'].forEach(id=>$(id).replaceChildren());
+order.forEach(id=>{
+let b=document.createElement('button');
+b.type='button';b.draggable=true;b.className='action'+(selected===id?' selected':'')+(checked&&assigned[id]?(assigned[id]===actions[id][1]?' correct':' incorrect'):'');
+let handle=document.createElement('span');handle.className='handle';handle.textContent='⠿';
+let label=document.createElement('span');label.textContent=actions[id][0];
+b.append(handle,label);
+b.onclick=e=>{e.stopPropagation();selected=selected===id?null:id;render()};
+b.ondragstart=e=>{e.dataTransfer.setData('text/plain',String(id));selected=id};
+$(assigned[id]?assigned[id]+'list':'pool').appendChild(b);
+});
+const n=Object.keys(assigned).length;
+$('count').textContent=n+' / 12';
+$('fill').style.width=n/12*100+'%';
+$('verify').disabled=n!==12;
+['good','bad'].forEach(zone=>{
+const total=Object.values(assigned).filter(v=>v===zone).length;
+$(zone+'count').textContent=total+' action'+(total===1?'':'s');
+});
+if(!checked)$('feedback').replaceChildren();
+if(n===12){let p=document.createElement('p');p.style.cssText='grid-column:1/-1;font-size:13px;color:#777;text-align:center';p.textContent='Toutes les actions sont classées.';$('pool').appendChild(p)}
+}
+['good','bad'].forEach(zone=>{
+const el=$(zone);
+el.onclick=()=>{if(selected!==null)move(selected,zone)};
+el.onkeydown=e=>{if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();el.click()}};
+el.ondragover=e=>{e.preventDefault();el.classList.add('dragover')};
+el.ondragleave=()=>el.classList.remove('dragover');
+el.ondrop=e=>{e.preventDefault();el.classList.remove('dragover');const data=e.dataTransfer.getData('text/plain');if(data!=='')move(Number(data),zone)};
+});
+$('verify').onclick=()=>{
+checked=true;selected=null;render();
+const score=actions.filter((a,i)=>assigned[i]===a[1]).length;
+const fb=$('feedback');fb.className='result';
+fb.style.background=score===12?'#eff8f1':'#fff4f4';
+fb.style.color=score===12?'#218838':'#b84646';
+fb.textContent=score===12?'Bravo ! 12/12. Toutes vos réponses sont correctes.':score+'/12 réponses correctes. Corrigez les cartes entourées en rouge, puis vérifiez à nouveau.';
+};
+function reset(){assigned={};selected=null;checked=false;order=actions.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}render()}
+$('reset').onclick=reset;reset();
+})();
+</script>
+</div>
+
+
+</body></html>
